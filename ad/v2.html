@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<title>Amber Studija — ad v2 renderer</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Manrope:wght@500;600;700;800&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 14px system-ui; display: flex; gap: 24px; padding: 20px; align-items: flex-start; }
+  canvas#c { height: 88vh; aspect-ratio: 9/16; background: #000; }
+  button { padding: 8px 14px; margin: 3px 0; display: block; }
+  #log { white-space: pre-wrap; font: 12px monospace; color: #9c9; max-width: 380px; }
+  input { width: 300px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div>
+  <h3>Amber Studija · 20 s ad v2 (9:16, 120 BPM)</h3>
+  <input id="scrub" type="range" min="0" max="20" step="0.01" value="0"><br>
+  <button id="play">▶ Preview (no sound)</button>
+  <button id="listen">♪ Listen to soundtrack</button>
+  <button id="renderV">● Render video → ad-v2-video.mp4</button>
+  <button id="renderA">● Render audio → ad-v2-music.wav</button>
+  <div id="log"></div>
+</div>
+<script>
+/* =====================================================================
+   STRUCTURE (marketing):  HOOK → PROBLEM → SOLUTION (demo) → BENEFITS → PROOF → CTA
+   All cuts land on beats (120 BPM → 0.5 s/beat). Text sits inside the
+   Reels/TikTok safe zone (y 220–1520, x 80–960) and is readable sound-off.
+   ===================================================================== */
+const W = 1080, H = 1920, FPS = 30, DUR = 20, BEAT = 0.5;
+const c = document.getElementById('c'), x = c.getContext('2d');
+const log = m => (document.getElementById('log').textContent += m + '\n');
+
+const INK = '#16100d', CREAM = '#f6efe6', GOLD = '#e2b67d', GOLD2 = '#c9965b', MUTED = '#bfae9f';
+const SERIF = '"Cormorant Garamond"', SANS = 'Manrope', SCRIPT = '"Great Vibes"';
+
+const SRC = { model: 'model.jpg', in1: 'interior-1.jpg', in2: 'interior-2.jpg', in3: 'interior-3.jpg', in4: 'interior-4.jpg',
+  work: 'at-work.jpg', group: 'team-group.jpg',
+  t1: 'team-1.jpg', t2: 'team-2.jpg', t3: 'team-3.jpg', t4: 'team-4.jpg', t5: 'team-5.jpg', t6: 'team-6.jpg', t7: 'team-7.jpg' };
+const IMG = {};
+
+/* ---------- easing & timing ---------- */
+const cl = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+const eo = t => 1 - Math.pow(1 - cl(t), 3);          // ease-out cubic
+const eio = t => { t = cl(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const eback = t => { t = cl(t); const s = 1.6; return 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); };
+const k = (t, start, dur = .45, fn = eo) => fn((t - start) / dur);
+
+/* ---------- drawing helpers ---------- */
+function cover(img, X, Y, w, h, zoom = 1, px = .5, py = .5, mirror = false) {
+  const s = Math.max(w / img.width, h / img.height) * zoom, iw = img.width * s, ih = img.height * s;
+  x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip();
+  if (mirror) { x.translate(X * 2 + w, 0); x.scale(-1, 1); }
+  x.drawImage(img, X + (w - iw) * px, Y + (h - ih) * py, iw, ih); x.restore();
+}
+function fill(col) { x.fillStyle = col; x.fillRect(0, 0, W, H); }
+function vgrad(stops) { const g = x.createLinearGradient(0, 0, 0, H); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function glow(cx, cy, r, col, a = 1, op = 'screen') {
+  x.save(); x.globalCompositeOperation = op; x.globalAlpha = a;
+  const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore();
+}
+/* masked line reveal: text rises from behind an invisible line */
+function line(str, X, Y, font, col, p, { align = 'center', ls = 0, shadow = true, alpha = 1 } = {}) {
+  if (p <= 0) return;
+  x.save(); x.font = font; x.textAlign = align; x.textBaseline = 'alphabetic';
+  if (ls) x.letterSpacing = ls + 'px';
+  const m = x.measureText(str), asc = m.actualBoundingBoxAscent + 6, desc = m.actualBoundingBoxDescent + 10;
+  const w = m.width + 40, left = align === 'center' ? X - w / 2 : align === 'right' ? X - w + 20 : X - 20;
+  x.beginPath(); x.rect(left, Y - asc - 4, w, asc + desc + 4); x.clip();
+  x.globalAlpha = alpha * cl(p * 1.6);
+  if (shadow) { x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 30; }
+  x.fillStyle = col; x.fillText(str, X, Y + (1 - eo(p)) * (asc + desc));
+  x.restore();
+}
+function txt(str, X, Y, font, col, a = 1, align = 'center', ls = 0) {
+  if (a <= 0) return;
+  x.save(); x.globalAlpha = a; x.font = font; x.fillStyle = col; x.textAlign = align; x.textBaseline = 'middle';
+  if (ls) x.letterSpacing = ls + 'px';
+  x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 20; x.fillText(str, X, Y); x.restore();
+}
+function rrect(X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); }
+function stars(cx, cy, size, p, col = GOLD) {
+  for (let i = 0; i < 5; i++) {
+    const q = eback((p - i * .12) / .35); if (q <= 0) continue;
+    x.save(); x.translate(cx + (i - 2) * size * 1.25, cy); x.scale(q, q); x.fillStyle = col; x.beginPath();
+    for (let j = 0; j < 10; j++) { const r = j % 2 ? size * .22 : size * .55, a = -Math.PI / 2 + j * Math.PI / 5; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    x.closePath(); x.fill(); x.restore();
+  }
+}
+let GRAIN;
+function makeGrain() {
+  GRAIN = document.createElement('canvas'); GRAIN.width = GRAIN.height = 256;
+  const g = GRAIN.getContext('2d'), d = g.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0);
+}
+function grain(t) {
+  x.save(); x.globalAlpha = .055; x.globalCompositeOperation = 'overlay';
+  const ox = (Math.sin(t * 91) * 128) | 0, oy = (Math.cos(t * 57) * 128) | 0;
+  x.fillStyle = x.createPattern(GRAIN, 'repeat'); x.translate(ox, oy); x.fillRect(-ox, -oy, W, H); x.restore();
+}
+function vignette(a = .55) {
+  const g = x.createRadialGradient(W / 2, H * .45, H * .25, W / 2, H * .5, H * .78);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`); x.fillStyle = g; x.fillRect(0, 0, W, H);
+}
+/* scene wrapper: whip-in (slide + blur) for the first 0.3 s, quick fade-out at end */
+function scene(t, a, b, draw, { whip = 1, dir = 1 } = {}) {
+  if (t < a || t >= b + .12) return;
+  const pin = cl((t - a) / .3), pout = cl((b + .12 - t) / .12);
+  x.save();
+  if (whip && pin < 1) { const e = 1 - eo(pin); x.translate(dir * e * W * .18, 0); x.filter = `blur(${(e * 28).toFixed(1)}px)`; }
+  x.globalAlpha = pout;
+  draw((t - a) / (b - a), t - a);
+  x.restore();
+}
+
+/* ============================ SCENES ============================ */
+function frame(t) {
+  x.filter = 'none'; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  fill(INK);
+
+  /* 1 ─ HOOK (0–2.5 s): emotional question over a close-up */
+  scene(t, 0, 2.5, (p, s) => {
+    cover(IMG.model, 0, 0, W, H, 1.42 - .2 * eo(s / 2.5), .3, .3, true);
+    vgrad([[0, 'rgba(22,16,13,.15)'], [.45, 'rgba(22,16,13,.05)'], [.72, 'rgba(22,16,13,.75)'], [1, 'rgba(22,16,13,.97)']]);
+    glow(W * .8, H * .2, 700, 'rgba(226,182,125,.35)', .7);
+    line('Kada paskutinį', W / 2, 1270, `500 112px ${SERIF}`, CREAM, k(t, .25, .5));
+    line('kartą skyrėte', W / 2, 1395, `500 112px ${SERIF}`, CREAM, k(t, .7, .5));
+    line('laiko sau?', W / 2, 1530, `italic 500 130px ${SERIF}`, GOLD, k(t, 1.15, .55));
+  }, { whip: 0 });
+
+  /* 2 ─ PROBLEM (2.5–5.5 s): the hassle, struck through → "Nebereikia." */
+  scene(t, 2.5, 5.5, (p, s) => {
+    cover(IMG.in2, 0, 0, W, H, 1.25 + .06 * s, .5, .5);
+    x.save(); x.globalAlpha = .82; fill(INK); x.restore();
+    glow(W * .2, H * .8, 800, 'rgba(160,80,40,.35)', .8);
+    const items = [['Skambinti.', 2.7], ['Laukti.', 3.0], ['Derinti laiką.', 3.3]];
+    const out = 1 - k(t, 4.45, .25);
+    items.forEach(([str, at], i) => {
+      const Y = 720 + i * 170;
+      line(str, W / 2, Y, `600 104px ${SANS}`, 'rgba(246,239,230,.92)', k(t, at, .35), { alpha: out });
+      const sp = k(t, 3.85 + i * .12, .3, eio);                    // strike-through
+      if (sp > 0 && out > 0) {
+        x.save(); x.globalAlpha = out; x.font = `600 104px ${SANS}`; const w = x.measureText(str).width + 30;
+        x.fillStyle = GOLD; x.fillRect(W / 2 - w / 2, Y - 40, w * sp, 10); x.restore();
+      }
+    });
+    const n = k(t, 4.5, .45, eback);
+    if (n > 0) {
+      x.save(); x.translate(W / 2, 900); x.scale(.7 + .3 * n, .7 + .3 * n);
+      txt('Nebereikia.', 0, 0, `italic 600 170px ${SERIF}`, GOLD, cl(n * 1.5)); x.restore();
+      txt('Visa tai – vienu paspaudimu', W / 2, 1060, `500 46px ${SANS}`, CREAM, k(t, 4.75, .4));
+    }
+  });
+
+  /* 3 ─ SOLUTION (5.5–9.5 s): product demo — booking on a phone */
+  scene(t, 5.5, 9.5, (p, s) => {
+    vgrad([[0, '#2a1d16'], [.55, '#17110e'], [1, '#0c0908']]);
+    glow(W * (.3 + .4 * Math.sin(s * .8)), H * .35, 900, 'rgba(226,182,125,.25)', 1);
+    line('Registracija', W / 2, 330, `500 104px ${SERIF}`, CREAM, k(t, 5.65, .45));
+    line('internetu 24/7', W / 2, 450, `italic 500 104px ${SERIF}`, GOLD, k(t, 5.85, .45));
+    phone(t, s);
+  }, { dir: -1 });
+
+  /* 4 ─ BENEFITS (9.5–13.5 s): services on the beat, 1 s each */
+  const SV = [['work', 'Kirpimai', 'ir šukuosenos', .5, .3], ['t2', 'Plaukų', 'dažymas', .5, .15], ['in3', 'Manikiūras', 'ir pedikiūras', .5, .5], ['t1', 'Veido', 'procedūros', .5, .15]];
+  SV.forEach(([img, a, b, px, py], i) => {
+    const st = 9.5 + i;
+    scene(t, st, st + 1, (p, s) => {
+      cover(IMG[img], 0, 0, W, H, 1.18 - .08 * s, px, py);
+      vgrad([[0, 'rgba(22,16,13,.35)'], [.4, 'rgba(22,16,13,0)'], [.66, 'rgba(22,16,13,.55)'], [1, 'rgba(22,16,13,.96)']]);
+      txt(`0${i + 1} / 04`, 100, 1200, `700 34px ${SANS}`, GOLD, k(t, st + .05, .3), 'left', 6);
+      line(a, 100, 1340, `500 128px ${SERIF}`, CREAM, k(t, st + .08, .35), { align: 'left' });
+      line(b, 100, 1470, `italic 500 110px ${SERIF}`, GOLD, k(t, st + .18, .35), { align: 'left' });
+      x.save(); x.fillStyle = GOLD; x.fillRect(100, 1530, 220 * k(t, st + .2, .5), 4); x.restore();
+    }, { dir: i % 2 ? -1 : 1 });
+  });
+
+  /* 5 ─ PROOF (13.5–16.5 s): rating + the real team */
+  scene(t, 13.5, 16.5, (p, s) => {
+    vgrad([[0, '#241911'], [.5, '#130e0b'], [1, '#0b0807']]);
+    glow(W / 2, 560, 760, 'rgba(226,182,125,.30)', 1);
+    const n = k(t, 13.65, .5, eback);
+    x.save(); x.translate(W / 2, 560); x.scale(.8 + .2 * n, .8 + .2 * n);
+    txt('4,9', 0, 0, `600 330px ${SERIF}`, GOLD, cl(n * 1.4)); x.restore();
+    stars(W / 2, 780, 78, (t - 13.85) / .9);
+    const cnt = Math.round(780 * eo((t - 14.0) / 1.1));
+    txt(`${cnt}+ atsiliepimų`, W / 2, 900, `600 58px ${SANS}`, CREAM, k(t, 14.0, .3));
+    txt('PATVIRTINTI ATSILIEPIMAI · TREATWELL', W / 2, 970, `700 30px ${SANS}`, MUTED, k(t, 14.2, .3), 'center', 8);
+    // team carousel
+    const faces = ['t1', 't4', 't3', 't2', null, 't6', 't5', 't7'], R = 120, gap = 34, total = faces.length * (R * 2 + gap);
+    const off = -((s * 210) % total);
+    txt('Mūsų meistrės', W / 2, 1180, `italic 500 70px ${SERIF}`, CREAM, k(t, 14.4, .4));
+    for (let rep = 0; rep < 2; rep++) faces.forEach((f, i) => {
+      const cx = 100 + off + rep * total + i * (R * 2 + gap) + R, cy = 1390;
+      if (cx < -R || cx > W + R) return;
+      const a = k(t, 14.5 + i * .05, .4);
+      x.save(); x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip();
+      if (f) cover(IMG[f], cx - R, cy - R, R * 2, R * 2, 1.25, .5, .12);
+      else { const g = x.createRadialGradient(cx, cy - 30, 10, cx, cy, R); g.addColorStop(0, '#4a362a'); g.addColorStop(1, '#1a1310'); x.fillStyle = g; x.fillRect(cx - R, cy - R, R * 2, R * 2);
+        x.font = `130px ${SCRIPT}`; x.fillStyle = GOLD; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('J', cx, cy + 10); }
+      x.restore();
+      x.save(); x.globalAlpha = a; x.strokeStyle = 'rgba(226,182,125,.7)'; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, R + 6, 0, Math.PI * 2); x.stroke(); x.restore();
+    });
+  }, { dir: -1 });
+
+  /* 6 ─ CTA (16.5–20 s): close the loop with the hook + one clear action */
+  scene(t, 16.5, 20, (p, s) => {
+    cover(IMG.in1, 0, 0, W, H, 1.2 - .06 * s, .5, .5);
+    x.save(); x.globalAlpha = .84; fill(INK); x.restore();
+    glow(W / 2, 700, 900, 'rgba(226,182,125,.28)', 1);
+    line('Amber Studija', W / 2, 470, `165px ${SCRIPT}`, CREAM, k(t, 16.6, .55));
+    x.save(); x.fillStyle = GOLD; const lw = 200 * k(t, 16.9, .5); x.fillRect(W / 2 - lw / 2, 560, lw, 3); x.restore();
+    line('Skirkite laiko', W / 2, 740, `500 118px ${SERIF}`, CREAM, k(t, 17.0, .45));
+    line('sau.', W / 2, 870, `italic 500 130px ${SERIF}`, GOLD, k(t, 17.2, .45));
+    const b = k(t, 17.5, .5, eback), pulse = 1 + Math.sin((t - 17.5) * Math.PI * 2) * .02 * cl(t - 18);
+    if (b > 0) {
+      x.save(); x.translate(W / 2, 1080); x.scale(b * pulse, b * pulse);
+      const bw = 760, bh = 136; const g = x.createLinearGradient(-bw / 2, 0, bw / 2, 0); g.addColorStop(0, '#ecc48c'); g.addColorStop(1, GOLD2);
+      x.shadowColor = 'rgba(226,182,125,.55)'; x.shadowBlur = 60; x.fillStyle = g; rrect(-bw / 2, -bh / 2, bw, bh, 68); x.fill();
+      x.shadowBlur = 0; x.font = `800 50px ${SANS}`; x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Rezervuoti per Treatwell  →', 0, 3);
+      x.restore();
+    }
+    txt('Registracija 24/7 · patvirtinimas iškart', W / 2, 1210, `500 38px ${SANS}`, MUTED, k(t, 17.8, .4));
+    txt('J. Janonio g. 4-2, Klaipėda', W / 2, 1360, `600 50px ${SANS}`, CREAM, k(t, 18.0, .4));
+    txt('+370 641 70881', W / 2, 1440, `700 54px ${SANS}`, GOLD, k(t, 18.15, .4));
+    txt('amberstudija.lt', W / 2, 1530, `600 40px ${SANS}`, MUTED, k(t, 18.3, .4), 'center', 4);
+  });
+
+  // global finishing: moving light leak, vignette, grain, fade-in/out
+  x.filter = 'none'; x.globalAlpha = 1;
+  glow(W * (.5 + .45 * Math.sin(t * .55)), H * (.3 + .2 * Math.cos(t * .4)), 900, 'rgba(255,170,90,.10)', 1);
+  vignette(.5); grain(t);
+  if (t > DUR - .5) { x.globalAlpha = cl((t - (DUR - .5)) / .5) * .9; fill('#000'); x.globalAlpha = 1; }
+}
+
+/* ---------- phone mock-up with an animated booking flow ---------- */
+function phone(t, s) {
+  const e = k(t, 5.6, .6, eback), pw = 600, ph = 1180, X = (W - pw) / 2, Y = 560 + (1 - e) * 300;
+  x.save(); x.globalAlpha = cl(e * 1.5);
+  x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 80; x.shadowOffsetY = 40;
+  x.fillStyle = '#0a0706'; rrect(X, Y, pw, ph, 78); x.fill(); x.shadowColor = 'transparent';
+  x.strokeStyle = 'rgba(226,182,125,.45)'; x.lineWidth = 3; rrect(X, Y, pw, ph, 78); x.stroke();
+  const sx = X + 22, sy = Y + 22, sw = pw - 44, sh = ph - 44;
+  x.save(); rrect(sx, sy, sw, sh, 58); x.clip();
+  x.fillStyle = '#fbf8f4'; x.fillRect(sx, sy, sw, sh);
+  x.fillStyle = '#1c1512'; x.fillRect(sx, sy, sw, 210);
+  x.font = `68px ${SCRIPT}`; x.fillStyle = CREAM; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Amber Studija', sx + sw / 2, sy + 120);
+  x.fillStyle = '#c4b8ad'; x.fillRect(sx + sw / 2 - 60, sy + 26, 120, 10);
+  x.font = `700 30px ${SANS}`; x.fillStyle = '#7d6e64'; x.textAlign = 'left'; x.letterSpacing = '4px'; x.fillText('PASIRINKITE LAIKĄ', sx + 40, sy + 270); x.letterSpacing = '0px';
+  const days = [['Pr', '14'], ['An', '15'], ['Tr', '16'], ['Kt', '17']];
+  days.forEach(([d, n], i) => {
+    const dx = sx + 40 + i * 122, sel = i === 1;
+    x.fillStyle = sel ? '#1c1512' : '#efe6db'; rrect(dx, sy + 310, 104, 130, 26); x.fill();
+    x.textAlign = 'center'; x.font = `600 28px ${SANS}`; x.fillStyle = sel ? GOLD : '#7d6e64'; x.fillText(d, dx + 52, sy + 350);
+    x.font = `700 44px ${SANS}`; x.fillStyle = sel ? CREAM : '#1c1512'; x.fillText(n, dx + 52, sy + 400);
+  });
+  const slots = ['09:00', '10:30', '12:00', '14:00', '15:30', '17:00'], tapAt = 7.05, picked = t >= tapAt;
+  slots.forEach((sl, i) => {
+    const col = i % 2, row = (i / 2) | 0, bx = sx + 40 + col * 258, by = sy + 490 + row * 120, me = i === 3;
+    const on = me && picked;
+    x.fillStyle = on ? GOLD : '#fff'; x.strokeStyle = on ? GOLD : '#e2d6c8'; x.lineWidth = 3;
+    rrect(bx, by, 236, 96, 48); x.fill(); x.stroke();
+    x.font = `700 40px ${SANS}`; x.fillStyle = on ? '#1c1512' : '#1c1512'; x.textAlign = 'center'; x.fillText(sl, bx + 118, by + 50);
+  });
+  // finger tap
+  const fx = sx + 40 + 258 + 118, fy = sy + 490 + 120 + 48;
+  const approach = k(t, 6.4, .6, eio), tp = (t - tapAt) / .5;
+  if (t > 6.3 && t < 8.0) {
+    const hx = fx + (1 - approach) * 160, hy = fy + (1 - approach) * 260;
+    if (tp > 0 && tp < 1) { x.strokeStyle = `rgba(201,150,91,${1 - tp})`; x.lineWidth = 6; x.beginPath(); x.arc(fx, fy, 30 + tp * 90, 0, Math.PI * 2); x.stroke(); }
+    x.fillStyle = 'rgba(28,21,18,.28)'; x.beginPath(); x.arc(hx, hy, t > tapAt && t < tapAt + .15 ? 30 : 38, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 4; x.stroke();
+  }
+  // confirmation sheet
+  const cs = k(t, 7.55, .5, eback);
+  if (cs > 0) {
+    const cy = sy + sh - 330 * cs;
+    x.fillStyle = 'rgba(28,21,18,' + (.35 * cl(cs)) + ')'; x.fillRect(sx, sy, sw, sh);
+    x.fillStyle = '#1c1512'; rrect(sx, cy, sw, 400, 48); x.fill();
+    x.fillStyle = GOLD; x.beginPath(); x.arc(sx + sw / 2, cy + 90, 50, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#1c1512'; x.lineWidth = 10; x.lineCap = 'round'; x.beginPath();
+    const ck = k(t, 7.8, .35); x.moveTo(sx + sw / 2 - 22, cy + 92); x.lineTo(sx + sw / 2 - 22 + 16 * cl(ck * 2), cy + 92 + 16 * cl(ck * 2));
+    if (ck > .5) x.lineTo(sx + sw / 2 - 6 + 34 * cl((ck - .5) * 2), cy + 108 - 38 * cl((ck - .5) * 2)); x.stroke();
+    x.font = `600 46px ${SANS}`; x.fillStyle = CREAM; x.textAlign = 'center'; x.fillText('Rezervacija patvirtinta', sx + sw / 2, cy + 200);
+    x.font = `500 34px ${SANS}`; x.fillStyle = MUTED; x.fillText('Antradienis, 15 d. · 14:00', sx + sw / 2, cy + 255);
+  }
+  x.restore(); x.restore();
+  txt('Vos keli paspaudimai – bet kuriuo paros metu', W / 2, 1810 - 30, `500 38px ${SANS}`, MUTED, k(t, 8.0, .4));
+}
+
+/* ============================ SOUNDTRACK ============================ */
+/* Original composition: warm Am7–Fmaj7–Cmaj7–G6 pad, soft kick from the
+   problem scene on, plucked arpeggio under the services, whooshes into
+   every cut and impacts on "Nebereikia." and the CTA. */
+async function renderAudio() {
+  const SR = 48000, ctx = new OfflineAudioContext(2, SR * DUR, SR);
+  const master = ctx.createGain(); master.gain.value = .9;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .25;
+  master.connect(comp); comp.connect(ctx.destination);
+  master.gain.setValueAtTime(.9, DUR - 1.2); master.gain.linearRampToValueAtTime(0, DUR - .05);
+  // reverb
+  const rev = ctx.createConvolver(), irLen = SR * 2.8, ir = ctx.createBuffer(2, irLen, SR);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < irLen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 3.2); }
+  rev.buffer = ir; const revG = ctx.createGain(); revG.gain.value = .35; rev.connect(revG); revG.connect(master);
+  const noiseBuf = ctx.createBuffer(1, SR * 2, SR); { const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  const BAR = BEAT * 4;
+  const chords = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 55, 59, 64], [55, 59, 62, 64]]; // Am7 Fmaj7 Cmaj7 G6
+  const roots = [45, 41, 36, 43];
+  // pad
+  for (let b = 0; b < DUR / BAR; b++) {
+    const t0 = b * BAR, ch = chords[b % 4];
+    ch.forEach(n => [-7, 0, 7].forEach(det => {
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(n); o.detune.value = det;
+      const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(700, t0); f.frequency.linearRampToValueAtTime(t0 > 9 ? 1800 : 1100, t0 + BAR); f.Q.value = .6;
+      const g = ctx.createGain(); const lvl = (b === 0 ? .018 : .026);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(lvl, t0 + .35); g.gain.setValueAtTime(lvl, t0 + BAR - .1); g.gain.linearRampToValueAtTime(0, t0 + BAR + .5);
+      o.connect(f); f.connect(g); g.connect(master); g.connect(rev); o.start(t0); o.stop(t0 + BAR + .6);
+    }));
+    // bass (from 2.5 s)
+    if (t0 >= 2) [0, 2].forEach(beat => {
+      const bt = t0 + beat * BEAT; if (bt < 2.5) return;
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mtof(roots[b % 4]);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, bt); g.gain.linearRampToValueAtTime(.22, bt + .02); g.gain.exponentialRampToValueAtTime(.001, bt + BEAT * 1.8);
+      o.connect(g); g.connect(master); o.start(bt); o.stop(bt + BEAT * 2);
+    });
+  }
+  // kick (2.5 → 19.5), half-time in the proof bar for a breath
+  for (let bt = 2.5; bt < 19.5; bt += BEAT) {
+    if (bt >= 13.5 && bt < 14.5 && ((bt - 13.5) / BEAT) % 2) continue;
+    const o = ctx.createOscillator(); o.frequency.setValueAtTime(130, bt); o.frequency.exponentialRampToValueAtTime(42, bt + .14);
+    const g = ctx.createGain(); g.gain.setValueAtTime(.75, bt); g.gain.exponentialRampToValueAtTime(.001, bt + .32);
+    o.connect(g); g.connect(master); o.start(bt); o.stop(bt + .35);
+  }
+  // hats on off-beats (5.5 → 16.5)
+  for (let bt = 5.75; bt < 16.5; bt += BEAT) {
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 8000;
+    const g = ctx.createGain(); g.gain.setValueAtTime(.09, bt); g.gain.exponentialRampToValueAtTime(.001, bt + .06);
+    n.connect(f); f.connect(g); g.connect(master); n.start(bt, Math.random()); n.stop(bt + .08);
+  }
+  // pluck arpeggio (9.5 → 16.5), 8th notes
+  for (let bt = 9.5, i = 0; bt < 16.5; bt += BEAT / 2, i++) {
+    const ch = chords[Math.floor(bt / BAR) % 4], n = ch[[0, 2, 1, 3, 2, 1][i % 6]] + 12;
+    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = mtof(n);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, bt); g.gain.linearRampToValueAtTime(.06, bt + .005); g.gain.exponentialRampToValueAtTime(.001, bt + .35);
+    o.connect(g); g.connect(master); g.connect(rev); o.start(bt); o.stop(bt + .4);
+  }
+  // hook bell motif (0–2.5) — soft sine bells on the three text lines
+  [[.25, 76], [.7, 72], [1.15, 79]].forEach(([bt, n]) => {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mtof(n);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, bt); g.gain.linearRampToValueAtTime(.09, bt + .01); g.gain.exponentialRampToValueAtTime(.001, bt + 1.6);
+    o.connect(g); g.connect(master); g.connect(rev); o.start(bt); o.stop(bt + 1.7);
+  });
+  // whooshes into each cut
+  [2.5, 5.5, 9.5, 10.5, 11.5, 12.5, 13.5, 16.5].forEach(ct => {
+    const st = ct - .45, n = ctx.createBufferSource(); n.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(300, st); f.frequency.exponentialRampToValueAtTime(5000, ct);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(.22, ct - .03); g.gain.exponentialRampToValueAtTime(.001, ct + .15);
+    n.connect(f); f.connect(g); g.connect(master); n.start(st); n.stop(ct + .2);
+  });
+  // impacts
+  [4.5, 16.5].forEach(it => {
+    const o = ctx.createOscillator(); o.frequency.setValueAtTime(90, it); o.frequency.exponentialRampToValueAtTime(30, it + .9);
+    const g = ctx.createGain(); g.gain.setValueAtTime(.8, it); g.gain.exponentialRampToValueAtTime(.001, it + 1.2);
+    o.connect(g); g.connect(master); g.connect(rev); o.start(it); o.stop(it + 1.3);
+  });
+  // tap "tick" + confirm chime in the demo
+  { const bt = 7.05, o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 1800; const g = ctx.createGain(); g.gain.setValueAtTime(.05, bt); g.gain.exponentialRampToValueAtTime(.001, bt + .04); o.connect(g); g.connect(master); o.start(bt); o.stop(bt + .05); }
+  [[7.6, 84], [7.72, 88]].forEach(([bt, n]) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mtof(n); const g = ctx.createGain(); g.gain.setValueAtTime(.08, bt); g.gain.exponentialRampToValueAtTime(.001, bt + .8); o.connect(g); g.connect(master); g.connect(rev); o.start(bt); o.stop(bt + .9); });
+
+  return ctx.startRendering();
+}
+function wav(buf) {
+  const ch = buf.numberOfChannels, len = buf.length, sr = buf.sampleRate, out = new DataView(new ArrayBuffer(44 + len * ch * 2));
+  const ws = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  ws(0, 'RIFF'); out.setUint32(4, 36 + len * ch * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true);
+  out.setUint16(22, ch, true); out.setUint32(24, sr, true); out.setUint32(28, sr * ch * 2, true); out.setUint16(32, ch * 2, true); out.setUint16(34, 16, true);
+  ws(36, 'data'); out.setUint32(40, len * ch * 2, true);
+  const data = [...Array(ch)].map((_, i) => buf.getChannelData(i)); let o = 44, peak = 0;
+  for (let i = 0; i < len; i++) for (let c2 = 0; c2 < ch; c2++) peak = Math.max(peak, Math.abs(data[c2][i]));
+  const norm = peak > 0 ? .89 / peak : 1;
+  for (let i = 0; i < len; i++) for (let c2 = 0; c2 < ch; c2++) { out.setInt16(o, cl(data[c2][i] * norm, -1, 1) * 32767, true); o += 2; }
+  return new Blob([out], { type: 'audio/wav' });
+}
+
+/* ============================ ENCODING (WebCodecs + MP4 mux) ============================ */
+function mux({ samples, avcC, width, height, fps }) {
+  const TS = fps * 1000, DELTA = 1000, n = samples.length;
+  const u32 = v => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255], u16 = v => [(v >> 8) & 255, v & 255];
+  const str = s => [...s].map(ch => ch.charCodeAt(0)), zeros = k2 => new Array(k2).fill(0);
+  const cat = parts => { const len = parts.reduce((a, p) => a + p.length, 0), o = new Uint8Array(len); let i = 0; for (const p of parts) { o.set(p, i); i += p.length; } return o; };
+  const box = (type, ...parts) => { const body = cat(parts.map(p => p instanceof Uint8Array ? p : Uint8Array.from(p))); return cat([Uint8Array.from([...u32(body.length + 8), ...str(type)]), body]); };
+  const full = (type, v, flags, ...parts) => box(type, [v, ...u32(flags).slice(1)], ...parts);
+  const matrix = [...u32(0x10000), ...u32(0), ...u32(0), ...u32(0), ...u32(0x10000), ...u32(0), ...u32(0), ...u32(0), ...u32(0x40000000)];
+  const durMs = Math.round(n * 1000 / fps), durTs = n * DELTA;
+  const ftyp = box('ftyp', str('isom'), u32(512), str('isomiso2avc1mp41'));
+  const mdatBody = cat(samples.map(s => s.data)), mdatHeader = Uint8Array.from([...u32(mdatBody.length + 8), ...str('mdat')]);
+  const avc1 = box('avc1', zeros(6), u16(1), zeros(16), u16(width), u16(height), u32(0x480000), u32(0x480000), u32(0), u16(1), zeros(32), u16(0x18), u16(0xffff), box('avcC', avcC));
+  const stbl = box('stbl', full('stsd', 0, 0, u32(1), avc1), full('stts', 0, 0, u32(1), u32(n), u32(DELTA)),
+    full('stss', 0, 0, u32(samples.filter(s => s.key).length), ...samples.map((s, i) => s.key ? u32(i + 1) : []).filter(a => a.length)),
+    full('stsc', 0, 0, u32(1), u32(1), u32(n), u32(1)), full('stsz', 0, 0, u32(0), u32(n), ...samples.map(s => u32(s.data.length))),
+    full('stco', 0, 0, u32(1), u32(ftyp.length + 8)));
+  const minf = box('minf', full('vmhd', 0, 1, zeros(8)), box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1))), stbl);
+  const mdia = box('mdia', full('mdhd', 0, 0, u32(0), u32(0), u32(TS), u32(durTs), u16(0x55c4), u16(0)), full('hdlr', 0, 0, u32(0), str('vide'), zeros(12), str('VideoHandler'), [0]), minf);
+  const trak = box('trak', full('tkhd', 0, 3, u32(0), u32(0), u32(1), u32(0), u32(durMs), zeros(8), u16(0), u16(0), u16(0), u16(0), matrix, u32(width << 16), u32(height << 16)), mdia);
+  const moov = box('moov', full('mvhd', 0, 0, u32(0), u32(0), u32(1000), u32(durMs), u32(0x10000), u16(0x100), zeros(10), matrix, zeros(24), u32(2)), trak);
+  return new Blob([ftyp, mdatHeader, mdatBody, moov], { type: 'video/mp4' });
+}
+const yieldNow = () => new Promise(r => { const ch = new MessageChannel(); ch.port1.onmessage = r; ch.port2.postMessage(0); });
+async function save(blob, name, ext) {
+  const r = await fetch('/save-video', { method: 'POST', headers: { 'x-ext': ext, 'x-name': name }, body: blob });
+  const j = await r.json(); log(`saved ${j.saved} (${(j.bytes / 1e6).toFixed(1)} MB)`); return j;
+}
+async function renderVideo() {
+  const N = DUR * FPS, samples = []; let avcC = null;
+  const enc = new VideoEncoder({
+    output: (ch, meta) => { if (meta?.decoderConfig?.description && !avcC) avcC = new Uint8Array(meta.decoderConfig.description);
+      const d = new Uint8Array(ch.byteLength); ch.copyTo(d); samples.push({ data: d, key: ch.type === 'key' }); },
+    error: e => log('encoder error: ' + e)
+  });
+  enc.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: 20_000_000, framerate: FPS, avc: { format: 'avc' } });
+  for (let i = 0; i < N; i++) {
+    frame(i / FPS);
+    const vf = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(vf, { keyFrame: i % FPS === 0 }); vf.close();
+    while (enc.encodeQueueSize > 6) await yieldNow();
+  }
+  await enc.flush(); enc.close();
+  return save(mux({ samples, avcC, width: W, height: H, fps: FPS }), 'ad-v2-video', 'mp4');
+}
+async function renderMusic() { const buf = await renderAudio(); return save(wav(buf), 'ad-v2-music', 'wav'); }
+
+/* ============================ UI ============================ */
+async function load() {
+  await Promise.all(Object.entries(SRC).map(([key, f]) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { IMG[key] = i; res(); }; i.onerror = rej; i.src = '../assets/img/' + f; })));
+  await Promise.all([`200px ${SCRIPT}`, `500 100px ${SERIF}`, `600 100px ${SERIF}`, `italic 500 100px ${SERIF}`, `italic 600 100px ${SERIF}`, `500 40px ${SANS}`, `600 40px ${SANS}`, `700 40px ${SANS}`, `800 40px ${SANS}`].map(f => document.fonts.load(f, 'ĄČĘĖĮŠŲŪŽąčęėįšųūž')));
+  makeGrain(); frame(0); log('ready'); window.__ready = true;
+}
+const scrub = document.getElementById('scrub');
+scrub.oninput = () => frame(+scrub.value);
+document.getElementById('play').onclick = () => { const t0 = performance.now(); const tick = () => { const t = (performance.now() - t0) / 1000; frame(Math.min(t, DUR)); scrub.value = t; if (t < DUR) requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+document.getElementById('listen').onclick = async () => { const buf = await renderAudio(); const ac = new AudioContext(); const s = ac.createBufferSource(); s.buffer = buf; s.connect(ac.destination); s.start(); };
+document.getElementById('renderV').onclick = () => renderVideo();
+document.getElementById('renderA').onclick = () => renderMusic();
+load();
+</script>
+</body>
+</html>
