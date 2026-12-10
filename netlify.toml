@@ -1,0 +1,16 @@
+# Netlify hosting: plain static site, no build step.
+[build]
+  publish = "."
+  command = ""
+
+# The ad editor needs the local server (server.js); keep it off the public site.
+[[redirects]]
+  from = "/ad/*"
+  to = "/"
+  status = 302
+  force = true
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
