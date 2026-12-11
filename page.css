@@ -1,0 +1,87 @@
+/* Amber Studija: page CSS only where the kit says page CSS (inside a visual, the logo file, the
+   language switch). Everything else is the kit's system.css, cards.css, motion.css and layout.css. */
+
+/* the salon's own script wordmark (a black PNG): ink on the light bar, cream on the dark footer */
+.nav__logo .logo { display: block; height: 34px; width: auto; }
+.logo--light { filter: invert(94%) sepia(8%) saturate(260%) hue-rotate(340deg); }
+@media (max-width: 639px) { .nav__logo .logo { height: 28px; } }
+
+/* the language switch: three 44px buttons beside the main action */
+.lang { display: inline-flex; gap: 2px; }
+.lang button { min-width: 44px; height: 44px; padding: 0 var(--s-2); border: 0; border-radius: var(--r-sm); background: none;
+               color: var(--muted); font: 500 var(--t-small)/1 var(--font-text); cursor: pointer; }
+.lang button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.lang button:hover { color: var(--ink); }
+
+/* salon: the two room photographs, 3:2, tops level; the first is the picture-develops host */
+.salon__pair { margin-top: var(--s-7); }
+.salon__pair figure { margin: 0; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 3 / 2; }
+.salon__pair img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* prices: six groups, three a line; the group label sits 12px over its rows */
+.price-groups { row-gap: var(--s-7); margin-top: var(--s-7); }
+.price-group > .t-label { margin: 0 0 var(--s-3); }
+.price-group .rows > li { padding-block: 10px; }
+.price-group .rows > li:first-child { padding-top: 10px; }
+.price-group a.rows__name { color: var(--ink); }
+
+/* visit: the photograph beside the panel, as tall as the panel */
+.visit__photo { margin: 0; border-radius: var(--r-lg); overflow: hidden; align-self: stretch; min-height: 320px; }
+.visit__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* 1024 to 1279: the screen is 768 tall, so the service lines and the price note step aside */
+@media (max-width: 1279px) {
+  #prices .section-head--row p { display: none; }
+  .price-groups { row-gap: var(--s-6); margin-top: var(--s-6); }
+  .price-group .rows > li, .price-group .rows > li:first-child { padding-block: 8px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #services .rows > li > p { display: none; }
+  .price-groups { row-gap: var(--s-6); margin-top: var(--s-6); }
+  .price-group .rows > li, .price-group .rows > li:first-child { padding-block: 8px; }
+}
+
+/* the tablet held upright (640 to 1023) */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .salon__pair > figure { grid-column: auto / span 6; aspect-ratio: 4 / 5; }
+  #team .grid > .tile { grid-column: auto / span 3; }
+  #team .grid .tile__media { --tile-ratio: 4 / 5; }
+  .price-groups > .price-group { grid-column: auto / span 6; }
+}
+
+/* under 1024: the visit stacks, the open-now line under the label, the photograph across */
+@media (max-width: 1023px) {
+  .visit__head { flex-direction: column; align-items: flex-start; gap: var(--s-1); }
+  #visit .grid.fill { flex: none; }
+  #visit .visit__photo { grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 3; min-height: 0; margin-top: var(--s-6); }
+}
+
+/* a phone: one room photograph, the team without its one-liners */
+@media (max-width: 639px) {
+  .salon__pair > .salon__photo { display: none; }
+  .salon__pair > figure { grid-column: 1 / -1; }
+  #services .grid.fill { flex: none; }
+  #servicePhotos { height: auto; flex: none; aspect-ratio: 4 / 5; min-height: 0; }
+  .price-groups { row-gap: var(--s-5); margin-top: var(--s-5); }
+  /* tap targets: every price row and contact link 44px tall */
+  .price-group .rows > li, .price-group .rows > li:first-child { padding-block: 0; align-items: center; }
+  .price-group a.rows__name, .visit__rows a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* team: eight tiles in one screen, a 4:3 crop of each portrait, the name and the role on one line */
+.team-grid { margin-top: var(--s-7); row-gap: var(--s-6); }
+#team .tile { gap: var(--s-2); }
+#team .tile__media { --tile-ratio: 16 / 9; }
+#team .tile__media > img { object-position: 50% 22%; }
+#team .tile__facts { margin-top: 0; }
+@media (max-width: 639px) { .team-grid { margin-top: var(--s-6); } }
+
+/* 1024 to 1279: the play label steps aside so the headline box keeps its width (the disc stays) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero--film .ly-play__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* the kit's credits toggle word, in the page's language */
+html[lang="lt"] .credits > summary::after { content: "Daugiau"; }
+html[lang="lt"] .credits[open] > summary::after { content: "Slėpti"; }
+html[lang="ru"] .credits > summary::after { content: "Подробнее"; }
+html[lang="ru"] .credits[open] > summary::after { content: "Скрыть"; }

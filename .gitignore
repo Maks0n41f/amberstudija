@@ -2,3 +2,8 @@
 raw/
 # Local editor/session settings
 .claude/
+
+# Design-check tooling output
+.taste-skill/
+shots/
+names.json
