@@ -1,6 +1,6 @@
 # Amber Studija — website redesign (concept)
 
-A static, dependency-free redesign of amberstudija.lt. Live preview: https://maks0n41f.github.io/amberstudija/
+A static, dependency-free redesign of amberstudija.lt. It's a pitch demo; nothing is deployed.
 
 ## Run it
 ```
@@ -11,23 +11,27 @@ Or upload the folder to any static host (Netlify, Vercel, cPanel). `server.js` i
 ## What's inside
 | File | Purpose |
 |---|---|
-| `index.html` | One page, one section per screen: hero (still frame, film on click), six services, the salon, about, team, prices, contact and hours, booking footer |
-| `page.css` | The page's own styles (logo, language switch, photo crops, tablet and phone tuning) |
-| `assets/system.css`, `assets/system.js`, `assets/motion/`, `assets/layout/`, `assets/ui/`, `assets/moments/`, `assets/icons/` | The design system: grid, type, buttons, nav and phone bar, hover motion, the hero film player, and the two scroll moments (the salon photo "develops", the about text highlights word by word) |
-| `i18n.js` | **All text in LT / EN / RU**, plus services, prices (24 with Treatwell deep links), and team. Edit prices here. `TREATWELL_URL` is at the top |
-| `app.js` | Writes the services, prices and team from `i18n.js`; language switch (remembered, `?lang=en` links); portrait film on phones; "open now" line in the page language |
-| `assets/img/` | Salon's own photos; `-360/-640/-720` files are smaller copies for phones and fast loading |
-| `assets/img/svc-*.jpg` | Service photos from Unsplash (stand-ins: swap for the salon's own work photos when available) |
-| `assets/video/hero/` | Hero film (12.5 s, no faces): wash → cut → blow-dry → curl → waves. `hero.mp4` 16:9, `hero-m.mp4` 9:16 for phones; `hero-end.jpg` / `hero-m-end.jpg` are the still frames. Pexels clips 7575388, 6503142, 7575511, 7440181, 7440190 |
-| `assets/video/amber-studija-ad*.mp4` | 20 s ad for Instagram/Facebook (not on the page) |
-| `share.jpg` | Link preview image |
+| `index.html` | Single-page site: hero, about, services, prices, video, team, salon gallery, reviews, contact, Treatwell footer |
+| `styles.css` | All styling, responsive (desktop / tablet / mobile with sticky "Book" bar) |
+| `i18n.js` | **All text in LT / EN / RU**, plus services, prices, team and reviews data. Edit prices here. `TREATWELL_URL` is at the top |
+| `app.js` | Language switcher (remembers choice, `?lang=en` URLs), price tabs, open-now badge, click-to-load map, animations |
+| `assets/img/` | Salon's own photos (from amberstudija.lt, Google Maps listing, Treatwell) |
+| `assets/video/amber-studija-ad-instagram.mp4` | 20 s vertical (1080×1920) ad with original soundtrack, high quality: upload this to Instagram/Facebook/TikTok |
+| `assets/video/amber-studija-ad.mp4` | Same ad, compressed (3.8 MB) for the website |
+| `assets/video/ad-v2-music.wav` | The original soundtrack on its own |
+| `ad/v2.html` | Ad source (scenes, text, soundtrack). Open via the local server, render video + audio, then mux with ffmpeg (see below) |
+| `assets/img/svc-*.jpg` | Service-card photos from Unsplash (free Unsplash licence, commercial use allowed, no credit required). Swap for the salon's own work photos when available |
+| `assets/video/hero/` | Hero film (12.5 s, no faces): wash → cut → blow-dry → curl → finished waves. Plays every time the site is opened and stops on the last frame (`hero-end.jpg` is shown instead for "reduce motion"). `hero.mp4` desktop 16:9, `hero-m.mp4` phones 9:16. Pexels clips 7575388, 6503142, 7575511, 7440181, 7440190 (free licence); sources in `raw/pexels/hero2/` |
+| `assets/video/salon/` | "Salonas" section clips (8 s, muted, ~0.3–0.9 MB each) + poster frames. From Pexels (free Pexels licence, commercial use allowed, no credit required): pexels.com/video/10318433, 29256985, 3996901, 4783398, 4264883, 7575512. Originals in `raw/pexels/` |
+| `raw/` | Original downloaded photos |
+
 ## Fixes compared with the old site
 - Treatwell booking linked everywhere (header, hero, every service card, price list, footer block, mobile sticky bar)
 - Prices updated to current Treatwell prices (the old site was years out of date)
 - Mobile hero works; no heavy WordPress / slider plugins; no outdated WordPress 5.6
 - Proper SEO: title/description with "Klaipėda", one H1, schema.org BeautySalon markup with rating & hours
 - GDPR-friendly: no tracking cookies; Google Map loads only on click
-- Team, 4.9★ / 780 reviews on Treatwell, "open now" line in LT / EN / RU
+- Team, real reviews, 4.9★ / 780 reviews social proof, "open now" indicator
 - © year updates automatically
 
 ## Re-rendering the ad
