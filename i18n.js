@@ -11,12 +11,12 @@ window.I18N = {
     'hero.h1': ', grožio salonas Klaipėdos centre',
     'rate.t': 'Treatwell įvertinimas', 'rate.d': 'Vidurkis iš 782 klientų atsiliepimų', 'rate.n': '4,9',
     intro: '„Amber Studija“ – vieta, kur galite trumpam pabėgti nuo kasdienių rūpesčių. <strong>Sekame naujausias tendencijas, bet visada pradedame nuo Jūsų norų.</strong>',
-    'services.h': 'Studijos <em>paslaugos</em>', 'prices.h': 'Paslaugų <em>kainos</em>', 'prices.all': 'Visas sąrašas Treatwell',
+    'services.h': 'Studijos <em>paslaugos</em>', 'prices.h': 'Paslaugų <em>kainos</em>', 'prices.all': 'Visas sąrašas Treatwell', 'partners.h': 'Dirbame su',
     'team.h': 'Mūsų <em>meistrės</em>',
-    'offer.h': 'Registracija <em>internetu</em>', 'offer.t1': 'Laisvi laikai visą parą', 'offer.p1': 'Treatwell sistemoje pasirinkite paslaugą, meistrę ir Jums patogų laiką.',
+    'offer.h': 'Registracija <em>internetu</em>',
     'offer.t2': 'Patvirtinimas iškart', 'offer.p2': 'Patvirtinimą gausite iš karto, skambinti nereikia. Jei patogiau telefonu, mūsų numeris +370 641 70881.',
     'faq.h': 'Klausimai <em>ir atsakymai</em>', 'map.h': 'Kaip mus <em>rasti</em>', 'map.route': 'Gauti maršrutą', 'map.live': 'Rodyti Google žemėlapį',
-    'footer.lead': 'Laukiame Jūsų studijoje', 'footer.contact': 'Kontaktai', 'footer.nav': 'Navigacija', 'footer.hours': 'Darbo laikas', 'footer.photo': 'Nuotrauka', 'footer.cookies': 'Ši svetainė nenaudoja sekimo slapukų.',
+    'footer.lead': 'Laukiame Jūsų studijoje', 'footer.contact': 'Kontaktai', 'footer.owner': 'Savininkė', 'footer.nav': 'Navigacija', 'footer.hours': 'Darbo laikas', 'footer.photo': 'Nuotrauka', 'footer.cookies': 'Ši svetainė nenaudoja sekimo slapukų.',
     'days.mf': 'Pirmadienis–penktadienis', 'days.sat': 'Šeštadienis', 'days.sun': 'Sekmadienį nedirbame', 'open.now': 'Dabar dirbame', 'open.closed': 'Dabar nedirbame',
     'cat.hair': 'Kirpimas ir šukuosenos', 'cat.color': 'Plaukų dažymas', 'cat.nails': 'Manikiūras', 'cat.pedi': 'Pedikiūras', 'cat.face': 'Veido procedūros', 'cat.makeup': 'Makiažas ir antakiai'
   },
@@ -28,12 +28,12 @@ window.I18N = {
     'hero.h1': ', beauty salon in central Klaipėda',
     'rate.t': 'Treatwell rating', 'rate.d': 'Average of 782 client reviews', 'rate.n': '4.9',
     intro: 'Amber Studija is a place to leave everyday worries for a while. <strong>We follow the latest trends, but we always start with what you want.</strong>',
-    'services.h': 'Studio <em>services</em>', 'prices.h': 'Service <em>prices</em>', 'prices.all': 'Full list on Treatwell',
+    'services.h': 'Studio <em>services</em>', 'prices.h': 'Service <em>prices</em>', 'prices.all': 'Full list on Treatwell', 'partners.h': 'We work with',
     'team.h': 'Our <em>specialists</em>',
-    'offer.h': 'Online <em>booking</em>', 'offer.t1': 'Free times around the clock', 'offer.p1': 'Choose the service, the specialist and a time that suits you on Treatwell.',
+    'offer.h': 'Online <em>booking</em>',
     'offer.t2': 'Confirmed at once', 'offer.p2': 'You get the confirmation straight away, with no need to call. If you prefer the phone, our number is +370 641 70881.',
     'faq.h': 'Questions <em>and answers</em>', 'map.h': 'How to <em>find us</em>', 'map.route': 'Get directions', 'map.live': 'Show Google map',
-    'footer.lead': 'See you at the studio', 'footer.contact': 'Contact', 'footer.nav': 'Navigation', 'footer.hours': 'Opening hours', 'footer.photo': 'Photo', 'footer.cookies': 'This site uses no tracking cookies.',
+    'footer.lead': 'See you at the studio', 'footer.contact': 'Contact', 'footer.owner': 'Owner', 'footer.nav': 'Navigation', 'footer.hours': 'Opening hours', 'footer.photo': 'Photo', 'footer.cookies': 'This site uses no tracking cookies.',
     'days.mf': 'Monday–Friday', 'days.sat': 'Saturday', 'days.sun': 'Closed on Sunday', 'open.now': 'Open now', 'open.closed': 'Closed now',
     'cat.hair': 'Cuts and styling', 'cat.color': 'Hair colouring', 'cat.nails': 'Manicure', 'cat.pedi': 'Pedicure', 'cat.face': 'Facials', 'cat.makeup': 'Make-up and brows'
   },
@@ -45,12 +45,12 @@ window.I18N = {
     'hero.h1': ', салон красоты в центре Клайпеды',
     'rate.t': 'Оценка Treatwell', 'rate.d': 'Средняя по 782 отзывам клиентов', 'rate.n': '4,9',
     intro: 'Amber Studija – место, где можно ненадолго забыть о заботах. <strong>Мы следим за трендами, но всегда начинаем с ваших пожеланий.</strong>',
-    'services.h': 'Услуги <em>студии</em>', 'prices.h': 'Цены <em>на услуги</em>', 'prices.all': 'Весь список на Treatwell',
+    'services.h': 'Услуги <em>студии</em>', 'prices.h': 'Цены <em>на услуги</em>', 'prices.all': 'Весь список на Treatwell', 'partners.h': 'Работаем с',
     'team.h': 'Наши <em>мастера</em>',
-    'offer.h': 'Запись <em>онлайн</em>', 'offer.t1': 'Свободное время круглосуточно', 'offer.p1': 'На Treatwell выберите услугу, мастера и удобное время.',
+    'offer.h': 'Запись <em>онлайн</em>',
     'offer.t2': 'Подтверждение сразу', 'offer.p2': 'Подтверждение придёт сразу, звонить не нужно. Если удобнее по телефону, наш номер +370 641 70881.',
     'faq.h': 'Вопросы <em>и ответы</em>', 'map.h': 'Как нас <em>найти</em>', 'map.route': 'Построить маршрут', 'map.live': 'Показать карту Google',
-    'footer.lead': 'Ждём вас в студии', 'footer.contact': 'Контакты', 'footer.nav': 'Навигация', 'footer.hours': 'Часы работы', 'footer.photo': 'Фото', 'footer.cookies': 'Этот сайт не использует отслеживающие cookies.',
+    'footer.lead': 'Ждём вас в студии', 'footer.contact': 'Контакты', 'footer.owner': 'Владелица', 'footer.nav': 'Навигация', 'footer.hours': 'Часы работы', 'footer.photo': 'Фото', 'footer.cookies': 'Этот сайт не использует отслеживающие cookies.',
     'days.mf': 'Понедельник–пятница', 'days.sat': 'Суббота', 'days.sun': 'Воскресенье – выходной', 'open.now': 'Сейчас открыто', 'open.closed': 'Сейчас закрыто',
     'cat.hair': 'Стрижки и укладки', 'cat.color': 'Окрашивание', 'cat.nails': 'Маникюр', 'cat.pedi': 'Педикюр', 'cat.face': 'Уход за лицом', 'cat.makeup': 'Макияж и брови'
   }
@@ -61,7 +61,7 @@ window.FAQ = {
   lt: [
     ['Kaip užsiregistruoti?', 'Paspauskite „Registruotis internetu“ ir Treatwell sistemoje pasirinkite paslaugą, meistrę ir laiką. Registruotis galite bet kuriuo paros metu, taip pat telefonu +370 641 70881.'],
     ['Ar galiu pasirinkti meistrę?', 'Taip, registruodamiesi matysite kiekvienos meistrės laisvus laikus.'],
-    ['Kokias priemones naudojate?', 'Plaukams naudojame Goldwell, taip pat dirbame su Nook priežiūros priemonėmis.'],
+    ['Kokias priemones naudojate?', 'Plaukams naudojame Goldwell, Maria Nila, Emmediciotto ir Nashi Argan priemones, taip pat dirbame su Nook.'],
     ['Ar kerpate vyrus?', 'Taip. Vyrų kirpimas kainuoja 25 € ir trunka apie 60 minučių.'],
     ['Ar darote vestuvines šukuosenas ir makiažą?', 'Taip. Nuotakos šukuosena kainuoja 80 €, proginis arba vestuvinis makiažas – 55 €.'],
     ['Kur esate ir kada dirbate?', 'J. Janonio g. 4-2, Klaipėda. Pirmadieniais–penktadieniais dirbame 9:00–19:00, šeštadieniais 9:00–15:00, sekmadieniais nedirbame.']
@@ -69,7 +69,7 @@ window.FAQ = {
   en: [
     ['How do I book?', 'Press “Book online” and choose the service, the specialist and the time on Treatwell. You can book at any hour, or call +370 641 70881.'],
     ['Can I choose my specialist?', 'Yes. When you book you see the free times of each specialist.'],
-    ['Which products do you use?', 'We use Goldwell for hair, and we also work with Nook care products.'],
+    ['Which products do you use?', 'For hair we use Goldwell, Maria Nila, Emmediciotto and Nashi Argan, and we also work with Nook.'],
     ['Do you cut men’s hair?', 'Yes. A men’s haircut costs €25 and takes about 60 minutes.'],
     ['Do you do bridal hair and make-up?', 'Yes. Bridal hair costs €80, and occasion or bridal make-up costs €55.'],
     ['Where are you and when are you open?', 'J. Janonio g. 4-2, Klaipėda. Monday to Friday 9:00–19:00, Saturday 9:00–15:00, closed on Sunday.']
@@ -77,7 +77,7 @@ window.FAQ = {
   ru: [
     ['Как записаться?', 'Нажмите «Записаться онлайн» и на Treatwell выберите услугу, мастера и время. Записаться можно в любое время суток или по телефону +370 641 70881.'],
     ['Можно ли выбрать мастера?', 'Да, при записи видно свободное время каждого мастера.'],
-    ['Какие средства вы используете?', 'Для волос используем Goldwell, также работаем со средствами Nook.'],
+    ['Какие средства вы используете?', 'Для волос используем Goldwell, Maria Nila, Emmediciotto и Nashi Argan, также работаем со средствами Nook.'],
     ['Делаете ли вы мужские стрижки?', 'Да. Мужская стрижка стоит 25 € и занимает около 60 минут.'],
     ['Делаете ли вы свадебные причёски и макияж?', 'Да. Свадебная причёска стоит 80 €, вечерний или свадебный макияж – 55 €.'],
     ['Где вы находитесь и когда работаете?', 'J. Janonio g. 4-2, Клайпеда. Понедельник–пятница 9:00–19:00, суббота 9:00–15:00, воскресенье – выходной.']
@@ -178,33 +178,27 @@ window.PRICE_TW = {
 };
 window.twLink = ids => window.TREATWELL_URL + (ids ? '?serviceIds=' + ids : '');
 
-/* Team — names & ratings from Treatwell; Svajūnė & Aurelija named in Google reviews.
-   photo: file in assets/img, f: where the face sits across the photo, 0 to 1 (null = elegant monogram card).
-   ⚠ Photo ↔ name pairs are best guesses from Treatwell's tiny avatars — confirm with the salon. */
+/* Team: names and roles. Ingrida, Aurelija and Daiva were checked with the salon (Dec 2026); Lina, Danguolė and Julija: photos from the salon (Dec 2026).
+   photo: file in assets/img, f: where the face sits across the photo, 0 to 1 (photo null = the first letter of the name). */
 window.TEAM = [
   { n: 'Raminta', photo: 'team-1.jpg', r: 146,
     role: { lt: 'Kosmetologė', en: 'Cosmetologist', ru: 'Косметолог' },
     bio: { lt: 'Medicininis išsilavinimas. Veido procedūros, pilingai, manikiūras ir pedikiūras.', en: 'Medical background. Facials, peels, manicure and pedicure.', ru: 'Медицинское образование. Уход за лицом, пилинги, маникюр и педикюр.' },
     tags: { lt: ['Profesionali', 'Aukštos kvalifikacijos'], en: ['Professional', 'Highly qualified'], ru: ['Профессионал', 'Высокая квалификация'] } },
-  { n: 'Ingrida', photo: 'team-4.jpg', f: 0.47, r: 92,
+  { n: 'Ingrida', photo: 'team-7.jpg', f: 0.53, r: 92,
     role: { lt: 'Kirpėja-koloristė', en: 'Hairdresser & colourist', ru: 'Парикмахер-колорист' },
     bio: { lt: 'Kirpimai, plaukų dažymas sruogelėmis, tonavimas ir priežiūra.', en: 'Cuts, highlights, toning and hair care.', ru: 'Стрижки, мелирование, тонирование и уход.' } },
   { n: 'Daiva', photo: 'team-3.jpg', f: 0.47, r: 34,
-    role: { lt: 'Kirpėja', en: 'Hairdresser', ru: 'Парикмахер' },
+    role: { lt: 'Vyrų kirpėja', en: 'Men’s hairdresser', ru: 'Мужской парикмахер' },
     bio: { lt: 'Moterų ir vyrų kirpimai, kasdienės ir proginės šukuosenos.', en: 'Women’s and men’s cuts, everyday and occasion styling.', ru: 'Женские и мужские стрижки, повседневные и праздничные укладки.' } },
-  { n: 'Lina', photo: 'team-2.jpg', f: 0.44, r: 60,
-    role: { lt: 'Antakių ir blakstienų meistrė', en: 'Brow & lash artist', ru: 'Мастер бровей и ресниц' },
-    bio: { lt: 'Antakių korekcija siūlu, dažymas, blakstienų procedūros.', en: 'Brow threading, tinting and lash treatments.', ru: 'Коррекция бровей нитью, окрашивание, процедуры для ресниц.' } },
-  { n: 'Julija', photo: null, r: 47,
-    role: { lt: 'Manikiūro ir pedikiūro meistrė', en: 'Nail technician', ru: 'Мастер маникюра и педикюра' },
-    bio: { lt: 'Japoniškas ir kombinuotas manikiūras, aparatinis pedikiūras.', en: 'Japanese and combined manicure, machine pedicure.', ru: 'Японский и комбинированный маникюр, аппаратный педикюр.' } },
-  { n: 'Danguolė', photo: 'team-6.jpg', f: 0.57, r: null,
-    role: { lt: 'Grožio specialistė', en: 'Beauty specialist', ru: 'Мастер красоты' },
-    bio: { lt: 'Rūpestinga priežiūra ir dėmesys kiekvienai detalei.', en: 'Caring treatments with attention to every detail.', ru: 'Заботливый уход и внимание к каждой детали.' } },
-  { n: 'Svajūnė', photo: 'team-5.jpg', r: null,
-    role: { lt: 'Kirpėja', en: 'Hairdresser', ru: 'Парикмахер' },
-    bio: { lt: '„Puikiai išgirdo mano norus – rezultatas pranoko lūkesčius.“ – klientės atsiliepimas', en: '“She listened perfectly — the result exceeded my expectations.” — client review', ru: '«Прекрасно поняла мои пожелания — результат превзошёл ожидания». — отзыв клиентки' } },
-  { n: 'Aurelija', photo: 'team-7.jpg', f: 0.53, r: null,
+  { n: 'Lina', photo: 'team-8.jpg', f: 0.53, r: null,
+    role: { lt: 'Stilistė-vizažistė', en: 'Stylist & make-up artist', ru: 'Стилист-визажист' } },
+  { n: 'Danguolė', photo: 'team-9.jpg', f: 0.5, r: null,
+    role: { lt: 'Vyrų kirpėja', en: 'Men’s hairdresser', ru: 'Мужской парикмахер' } },
+  { n: 'Julija', photo: 'team-10.jpg', r: 47,
+    role: { lt: 'Manikiūro meistrė', en: 'Manicurist', ru: 'Мастер маникюра' },
+    bio: { lt: 'Japoniškas ir kombinuotas manikiūras.', en: 'Japanese and combined manicure.', ru: 'Японский и комбинированный маникюр.' } },
+  { n: 'Aurelija', photo: 'team-5.jpg', r: null,
     role: { lt: 'Kirpėja', en: 'Hairdresser', ru: 'Парикмахер' },
     bio: { lt: '„Jau virš 20 metų einu pas Aureliją!“ – kliento atsiliepimas', en: '“I’ve been going to Aurelija for over 20 years!” — client review', ru: '«Хожу к Аурелии уже больше 20 лет!» — отзыв клиента' } }
 ];

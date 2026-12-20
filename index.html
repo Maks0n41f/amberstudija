@@ -16,12 +16,10 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Amber Studija">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#FCF9F5">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Manrope:wght@400;500;600&family=Oranienbaum&family=Bodoni+Moda:opsz,wght@6..96,400&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/BodoniModa-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link href="assets/fonts/fonts.css" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
   {
@@ -76,7 +74,7 @@
       <h1><span class="hero__name"><span>Amber</span> <span>Studija</span></span><span class="sr" data-i18n="hero.h1">, grožio salonas Klaipėdos centre</span></h1>
       <a class="sq js-book" href="https://www.treatwell.lt/salonas/amber-studija/" target="_blank" rel="noopener" data-i18n="cta">Registruotis internetu</a>
     </div>
-    <img class="hero__face" src="assets/img/hero-girl.webp" srcset="assets/img/hero-girl-s.webp 1152w, assets/img/hero-girl.webp 2304w" sizes="(max-width: 900px) 136vw, 70vw" width="2304" height="2666" alt="" fetchpriority="high">
+    <img class="hero__face" src="assets/img/hero-blonde.webp" srcset="assets/img/hero-blonde-s.webp 1152w, assets/img/hero-blonde.webp 2304w" sizes="(max-width: 900px) 136vw, 70vw" width="2304" height="2666" alt="" fetchpriority="high">
     <a class="hero__rate js-book" href="https://www.treatwell.lt/salonas/amber-studija/" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>
       <span class="hero__rate-t" data-i18n="rate.t">Treatwell įvertinimas</span>
@@ -117,6 +115,15 @@
   <div class="head"><h2 data-i18n-html="prices.h">Paslaugų <em>kainos</em></h2><a class="more js-book" href="https://www.treatwell.lt/salonas/amber-studija/" target="_blank" rel="noopener" data-i18n="prices.all">Visas sąrašas Treatwell</a></div>
   <div class="tabs" role="tablist" id="priceTabs"></div>
   <div class="plist" id="priceList" role="tabpanel" aria-live="polite"></div>
+  <!-- partners: names set as text until the salon sends the brands' own logo files -->
+  <div class="partners">
+    <p data-i18n="partners.h">Dirbame su</p>
+    <ul>
+      <li><a href="https://www.instagram.com/marianilaprofessional/" target="_blank" rel="noopener">Maria Nila</a></li>
+      <li><a href="https://www.instagram.com/emmediciotto_official/" target="_blank" rel="noopener">Emmediciotto</a></li>
+      <li><a href="https://www.instagram.com/nashiargan/" target="_blank" rel="noopener">Nashi Argan</a></li>
+    </ul>
+  </div>
 </div></section>
 
 <!-- BOOKING: burgundy band, the film in a circle -->
@@ -124,8 +131,6 @@
   <div class="offer__tx">
     <h2 data-i18n-html="offer.h">Registracija <em>internetu</em></h2>
     <div class="offer__pts">
-      <div><h3 data-i18n="offer.t1">Laisvi laikai visą parą</h3>
-      <p data-i18n="offer.p1">Treatwell sistemoje pasirinkite paslaugą, meistrę ir Jums patogų laiką.</p></div>
       <div><h3 data-i18n="offer.t2">Patvirtinimas iškart</h3>
       <p data-i18n="offer.p2">Patvirtinimą gausite iš karto, skambinti nereikia. Jei patogiau telefonu, mūsų numeris +370 641 70881.</p></div>
     </div>
@@ -161,10 +166,12 @@
       <div class="footer__lead">
         <p data-i18n="footer.lead">Laukiame Jūsų studijoje</p>
         <a class="btn btn--ghost js-book" href="https://www.treatwell.lt/salonas/amber-studija/" target="_blank" rel="noopener" data-i18n="cta">Registruotis internetu</a>
+        <p class="badges"><img src="assets/img/badge-top-rated.webp" width="80" height="80" loading="lazy" alt="Treatwell Top Rated 2021"><img src="assets/img/badge-lgbtqia.webp" width="80" height="80" loading="lazy" alt="LGBTQIA+ friendly"></p>
       </div>
       <div>
         <h3 data-i18n="footer.contact">Kontaktai</h3>
         <a href="tel:+37064170881">+370 641 70881</a>
+        <a href="tel:+37069906506"><span><span data-i18n="footer.owner">Savininkė</span>: <span class="tel">+370 699 06506</span></span></a>
         <a href="mailto:ingridaamber@gmail.com">ingridaamber@gmail.com</a>
         <a href="https://www.google.com/maps/search/?api=1&amp;query=Amber+Studija+J.+Janonio+g.+4+Klaip%C4%97da" target="_blank" rel="noopener">J. Janonio g. 4-2, Klaipėda</a>
         <a href="https://www.instagram.com/amberstudija/" target="_blank" rel="noopener">Instagram</a>
@@ -186,7 +193,7 @@
       </div>
     </div>
     <p class="footer__word" aria-hidden="true">Amber Studija</p>
-    <div class="footer__end"><span>© <span id="year">2026</span> UAB „Amber studija“, įm. k. 302544644</span><span data-i18n="footer.cookies">Ši svetainė nenaudoja sekimo slapukų.</span><a class="footer__credit" href="https://www.magnific.com/free-photo/close-up-portrait-charming-woman-wears-golden-earrings-cute-brunette-girl-with-plant-hair_12608087.htm" target="_blank" rel="noopener"><span data-i18n="footer.photo">Nuotrauka</span>: lookstudio / Magnific</a></div>
+    <div class="footer__end"><span>© <span id="year">2026</span> UAB „Amber studija“, įm. k. 302544644</span><span data-i18n="footer.cookies">Ši svetainė nenaudoja sekimo slapukų.</span></div>
   </div>
 </footer>
 
